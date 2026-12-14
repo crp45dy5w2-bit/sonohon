@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>つかいかた · その本、いつ書いた？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600&family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1e2633;--sub:#748096;--acc:#2563eb;--hi:#1e40af;--line:#e2e7ef;--bg:#f5f7fa;
+--mono:"Share Tech Mono","SFMono-Regular",Menlo,monospace;--disp:"Inter","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.9 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,32px) 80px}
+.back{font:13px var(--mono);color:var(--sub);text-decoration:none;display:inline-flex;gap:6px;align-items:center;min-height:40px}
+.back:hover{color:var(--acc)}
+.kick{font:13px var(--mono);color:var(--acc);letter-spacing:.08em;margin:28px 0 0}
+h1{font:300 clamp(40px,8vw,72px)/1.05 var(--disp);letter-spacing:-.03em;margin:6px 0 18px;color:#172033}
+h1 small{display:block;font:700 clamp(18px,3vw,22px)/1.5 "Zen Kaku Gothic New",sans-serif;letter-spacing:0;color:var(--ink);margin-top:14px}
+.lead{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3.5vw,30px);margin-top:22px;box-shadow:0 1px 2px rgba(20,30,60,.04),0 8px 28px rgba(20,30,60,.05)}
+h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:baseline}
+h2 span{font:13px var(--mono);color:var(--acc)}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 12px}
+p:last-child,ul:last-child,ol:last-child{margin-bottom:0}
+ul,ol{margin:0 0 12px;padding-left:1.3em}
+li{margin:4px 0}
+b{color:var(--hi)}
+.ex{border-left:3px solid var(--acc);background:rgba(37,99,235,.05);padding:10px 14px;margin:14px 0;border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:400;white-space:nowrap}
+kbd{font:13px var(--mono);border:1px solid #d6deea;border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:#fbfcfe;color:var(--ink)}
+.note{font-size:14px;color:var(--sub)}
+a{color:var(--acc);text-underline-offset:3px}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:26px;padding:0 20px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700}
+.go:hover{background:var(--hi)}
+.go:focus-visible,.back:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="nenpyo.html">← 年表にもどる</a>
+
+  <p class="kick">HOW TO USE</p>
+  <h1>つかいかた<small>「その本、いつ書いた？」は、作家が遺した作品を、書かれた年の世界の出来事と重ねて見る年表です。</small></h1>
+
+  <section>
+    <h2><span>01</span>コンセプト</h2>
+    <p class="lead">好きな作家や偉人は、生まれてから亡くなるまでにどんな時代を生きていたのか。それを一目で見るためのカレンダーです。</p>
+    <p>作品は作品だけで読んでも成り立ちます。でも、書かれた年に世の中で何が起きていたかを知ると、同じ一文でも見え方が変わります。作品を書いた順番を年表に並べると、テーマや主張がどう移っていったのかも見えてきます。</p>
+    <div class="ex">たとえば夏目漱石が『吾輩は猫である』を書いたのは日露戦争の年で、『こころ』を書いた1914年には第一次世界大戦が始まっています。</div>
+    <p>作家から時代を見たり、時代から作家を見たり。その両方向を行き来するための道具です。</p>
+  </section>
+
+  <section>
+    <h2><span>02</span>年をえらぶ</h2>
+    <p>画面の左下は、1年から2100年までの<b>年ごとの出来事の数</b>を棒グラフにしたものです。棒が高いほど、その年の出来事が多く記録されています。</p>
+    <ul>
+      <li>グラフを<b>横にスクロール</b>するか<b>ドラッグ</b>すると、真ん中の線の下にある年が選ばれます。</li>
+      <li><b>棒をクリック</b>すると、その年へ移動します。</li>
+      <li>大きな<b>年の数字の上でホイールを回す</b>か、上下にドラッグすると、1年ずつ動きます。</li>
+    </ul>
+    <p>右側には、選んだ年の出来事がウィキペディアから表示されます。年の見出しを押すと、ウィキペディアのその年のページが開きます。</p>
+  </section>
+
+  <section>
+    <h2><span>03</span>グラフをズームする</h2>
+    <p>グラフの上の <kbd>−</kbd> <kbd>＋</kbd> で、1年の幅を×1から×16まで5段階で変えられます。キーボードの <kbd>+</kbd> <kbd>-</kbd>、<kbd>Ctrl</kbd>+ホイール、トラックパッドのピンチでも同じです。</p>
+    <p>×8以上にすると、作品の印の下に作品名が出ます。印がかたまって見づらいときに使ってください。</p>
+  </section>
+
+  <section>
+    <h2><span>04</span>人物を登録する</h2>
+    <ol>
+      <li>左上の<b>「人物を登録」</b>を押します。</li>
+      <li>名前を入れて<b>「検索」</b>を押すと、ウィキペディアとWikidataから候補が出ます。選ぶと生年と没年が自動で入ります。自分の誕生年のように、手で入れることもできます。</li>
+      <li><b>「追加」</b>で登録されます。</li>
+    </ol>
+    <p>人物を選ぶと、グラフにその人が<b>生まれてから亡くなるまでの帯</b>が表示されます。上の行には「40歳のとき」「没後8年」のように、選んだ年にその人が何歳だったかが出ます。</p>
+  </section>
+
+  <section>
+    <h2><span>05</span>作品を年表にのせる</h2>
+    <p>人物を選んでパネルを開き、<b>「ウィキペディアとWikidataから作品の候補を読み込む」</b>を押すと、作品の一覧と発表年が候補として出てきます。</p>
+    <ul>
+      <li>代表作と、確からしい作品には、最初からチェックが入っています。「年があるものを全部」「代表作だけ」「全部外す」でまとめて切り替えられます。</li>
+      <li>年がわからない作品は、作品の記事から年を推定して「推定」と表示します。年は自分で直せます。</li>
+      <li>作品名と年を入れて、自分で追加することもできます。</li>
+    </ul>
+    <p>追加した作品は、グラフ上に<b>◆の印</b>で並びます。選んだ年に作品があると、右側にもその作品名が出ます。</p>
+    <h3>青空文庫で読む</h3>
+    <p>青空文庫に収録されている作品は、作品名がリンクになります。押すと青空文庫の作品ページが開いて、そのまま読めます。作家のページへのリンクも、作品一覧の見出しの横に出ます。</p>
+  </section>
+
+  <section>
+    <h2><span>06</span>何人かを重ねる</h2>
+    <p>人物パネルの一覧で<b>「重ねる」</b>を押すと、その人もグラフに出しっぱなしになります。何人かの一生が線になって上下に並ぶので、同じ時代を誰が生きていたかがわかります。</p>
+    <p>右側には、重ねている人ごとに、その年の年齢と作品が1行ずつ表示されます。</p>
+  </section>
+
+  <section>
+    <h2><span>07</span>キーボード</h2>
+    <table>
+      <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>1年ずつ移動</td></tr>
+      <tr><th><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd></th><td>10年ずつ移動</td></tr>
+      <tr><th><kbd>T</kbd></th><td>今年へ</td></tr>
+      <tr><th><kbd>B</kbd> / <kbd>D</kbd></th><td>選んでいる人の生年 / 没年へ</td></tr>
+      <tr><th><kbd>+</kbd> <kbd>-</kbd></th><td>グラフのズーム</td></tr>
+      <tr><th><kbd>Esc</kbd></th><td>人物パネルを閉じる</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span>08</span>データについて</h2>
+    <ul>
+      <li>出来事は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>の各年のページ（CC BY-SA 4.0）から表示しています。グラフの件数は2026年12月14日時点の集計です。</li>
+      <li>生没年と作品は、ウィキペディアと<a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>から読み込みます。青空文庫へのリンクは、Wikidataに登録された青空文庫のIDを使っています。</li>
+      <li>記事に書かれている内容によって、出来事や作品の数は年や人物ごとに差があります。古い時代や記事の少ない人物は、少なめに出ます。</li>
+      <li>登録した人物と作品は、<b>このブラウザの中だけ</b>に保存されます。どこにも送信されません。</li>
+    </ul>
+    <p class="note">ネットにつながっていないと、出来事や候補は読み込めません。</p>
+  </section>
+
+  <a class="go" href="index.html">作家の名前を入れてはじめる</a>
+</div>
+</body>
+</html>

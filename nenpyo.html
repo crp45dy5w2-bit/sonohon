@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>その本、いつ書いた？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600&family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#c6ffd2;--sub:#3f9a5a;--acc:#5cff8a;--glow:rgba(var(--rgb),.55);--panel:rgba(2,14,5,.62);--line:rgba(var(--rgb),.18);--line2:rgba(var(--rgb),.42);
+--mono:"Share Tech Mono","SFMono-Regular",Menlo,monospace;--disp:"Inter","Helvetica Neue",Arial,sans-serif;--dot:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;--hi:#e6ffec;--rgb:92,255,138;--bgrgb:1,8,3;--bg:#010602;--bg2:#031007;--onacc:#021006;--warn:#ffc46b;--wktsh:0 0 6px #000,0 0 8px var(--glow);--popsh:0 12px 40px rgba(0,0,0,.7)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);text-shadow:0 0 2px rgba(var(--rgb),.15);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.app{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);padding:clamp(14px,2.4vw,32px)}
+.left{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,2vh,22px);height:100%}
+.hud{position:relative;background:var(--panel);border:3px double var(--line2);border-radius:6px;box-shadow:0 0 18px rgba(var(--rgb),.08),inset 0 0 30px rgba(var(--rgb),.05)}
+.hud::before,.hud::after{content:none}
+.hud::before{top:4px;right:4px;border-left:0;border-bottom:0}
+.hud::after{bottom:4px;left:4px;border-right:0;border-top:0}
+.lab{font-family:var(--mono);font-size:13px;color:var(--sub);display:flex;gap:18px;flex-wrap:wrap}
+.lab b{font-weight:400;color:var(--acc)}
+.top .lab{align-items:center;row-gap:6px}
+#age{color:var(--hi);text-shadow:0 0 10px var(--glow)}
+.lab .home{font:700 13px "Zen Kaku Gothic New",sans-serif;color:var(--hi);text-decoration:none;display:inline-flex;align-items:center;min-height:30px}
+.lab .home:hover{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;max-width:min(560px,92vw);background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px 16px;font-size:14px;box-shadow:var(--popsh)}
+#toast:empty{display:none}
+.lab .help{font:13px var(--mono);color:var(--sub);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:30px}
+.lab .help:hover{color:var(--acc)}
+.lab .set{font-family:var(--mono);font-size:13px;min-height:30px;padding:0 12px;margin-left:auto;color:var(--acc);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top{position:relative}
+#pp{display:none;position:absolute;right:0;top:36px;z-index:5;width:min(400px,100%);background:var(--bg2);border:1px solid var(--acc);padding:14px;box-shadow:var(--popsh)}
+#pp.on{display:block}
+#pp h4{margin:0 0 8px;font:13px var(--mono);color:var(--sub);font-weight:400}
+.pl{display:grid;gap:4px;margin-bottom:14px;max-height:38vh;overflow:auto}
+.pl .none{font-size:14px;color:var(--sub);margin:0}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;align-items:center}
+.pr button{clip-path:none;min-height:38px;font-size:14px}
+.pr .pick{text-align:left;border-color:var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pr .pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr .pick.cur{border-color:var(--acc);background:rgba(var(--rgb),.15)}
+.pr .pick small{font-family:var(--mono);color:var(--sub);font-size:13px;white-space:nowrap}
+.pr .mini{padding:0 10px;font-size:13px;color:var(--sub)}
+.pr .ov[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.pr .ov:disabled{opacity:.55;cursor:default}
+#pform{display:grid;grid-template-columns:minmax(0,1fr) 5.4em 5.4em;gap:6px}
+#pform input{font:16px "Zen Kaku Gothic New",sans-serif;background:rgba(var(--bgrgb),.8);color:var(--ink);border:1px solid var(--line2);padding:6px 8px;outline:none;min-height:38px;width:100%}
+#pform input[type=number]{font-family:var(--mono)}
+#pform input:focus{border-color:var(--acc)}
+#pform .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+#pform .acts button{min-height:36px;font-size:14px}
+#pform .wide{grid-column:1/3}
+#psearch{clip-path:none;min-height:38px;font-size:14px;padding:0 8px;color:var(--acc)}
+#pform .yl{align-self:center;font-size:13px;color:var(--sub);text-align:right}
+#pcand{grid-column:1/-1;display:grid;gap:4px}
+#pcand:empty{display:none}
+#pcand p{margin:0;font-size:13px;color:var(--sub)}
+#pcand button{clip-path:none;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 10px;min-height:44px;border-color:var(--line)}
+#pcand button:hover{border-color:var(--acc)}
+#pcand button:disabled{opacity:.55;cursor:default}
+#pcand b{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pcand small{font-family:var(--mono);font-size:13px;color:var(--acc);white-space:nowrap}
+#pcand i{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#perr{font-size:13px;color:var(--warn);margin-right:auto}
+#pp{max-height:calc(100vh - 90px);overflow-y:auto}
+#wsec{border:1px solid var(--line);padding:10px;margin-bottom:14px;background:rgba(var(--rgb),.04)}
+#wh{color:var(--acc)!important}
+#wlist{display:grid;gap:2px;margin-bottom:8px;max-height:30vh;overflow:auto}
+#wlist .none{font-size:13px;color:var(--sub);margin:0}
+.wr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.wr button{clip-path:none;min-height:32px;font-size:13px}
+.wr .wy{font-family:var(--mono);color:var(--acc);padding:0 8px;border-color:transparent;background:none}
+.wr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr .mini{padding:0 8px;color:var(--sub)}
+#wform{display:grid;grid-template-columns:minmax(0,1fr) 5.4em auto;gap:6px;margin-bottom:8px}
+#wform input{font:16px "Zen Kaku Gothic New",sans-serif;background:rgba(var(--bgrgb),.8);color:var(--ink);border:1px solid var(--line2);padding:6px 8px;outline:none;min-height:36px;width:100%}
+#wform input[type=number]{font-family:var(--mono)}
+#wform input:focus{border-color:var(--acc)}
+#wform button{clip-path:none;min-height:36px;font-size:14px}
+#werr{grid-column:1/-1;font-size:13px;color:var(--warn)}
+#werr:empty{display:none}
+#wfetch{clip-path:none;width:100%;min-height:36px;font-size:14px;color:var(--acc)}
+#wcand{display:grid;gap:3px;margin-top:8px}
+#wcand:empty{display:none}
+#wcand p{margin:0 0 4px;font-size:13px;color:var(--sub)}
+#wcand .wc{display:grid;grid-template-columns:auto 4.6em minmax(0,1fr);gap:8px;align-items:center;font-size:14px;cursor:pointer}
+#wcand .wc input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+#wcand .cy{font:14px var(--mono);background:rgba(var(--bgrgb),.8);color:var(--ink);border:1px solid var(--line);padding:3px 6px;width:100%}
+#wcand em{font-style:normal;font-size:12px;color:var(--sub)}
+#wcand em.t-top{color:var(--hi);border:1px solid var(--acc);padding:0 4px}
+#wcand em.t-x{border:1px solid var(--line);padding:0 4px}
+#wcand .acts.sel{justify-content:flex-start;flex-wrap:wrap;margin:0 0 6px}
+#wcand .acts.sel button{min-height:32px;font-size:13px;padding:0 10px}
+#wcand{max-height:46vh;overflow:auto}
+#wcand .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+#wcand .acts button{clip-path:none;min-height:36px;font-size:14px}
+.left>div:first-child{container-type:inline-size}
+.num{font-family:var(--disp);font-weight:400;text-shadow:0 0 8px rgba(var(--rgb),.35),0 0 28px rgba(var(--rgb),.15);font-size:clamp(56px,min(20vh,9.5vw),220px);font-size:clamp(64px,min(26vh,36cqw),300px);line-height:.85;letter-spacing:.04em;user-select:none;cursor:ns-resize;font-variant-numeric:tabular-nums;touch-action:none;color:var(--acc);text-shadow:0 0 28px var(--glow);margin:.06em 0 .04em}
+button{font:inherit;font-size:15px;color:var(--ink);background:rgba(var(--rgb),.06);border:1px solid var(--line2);border-radius:0;min-height:40px;padding:0 14px;cursor:pointer;}
+button:hover{background:var(--acc);border-color:var(--acc);color:var(--onacc);text-shadow:none}
+button:focus-visible{outline:1px solid var(--acc);outline-offset:2px}
+/* year graph */
+.graph{display:flex;flex-direction:column;padding:14px 0 8px}
+.graph .lab{padding:0 18px 6px;justify-content:space-between}
+.wrapg{position:relative;flex:1;min-height:140px}
+#strip{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;cursor:grab;outline:none}
+#strip.drag{cursor:grabbing}
+#strip:focus-visible{box-shadow:inset 0 0 0 1px var(--acc)}
+#bars{position:relative;height:100%}
+#bars i{position:absolute;bottom:26px;width:var(--bw,4px);background:rgba(var(--rgb),.38);display:block}
+#bars i.z{background:rgba(var(--rgb),.12);height:2px}
+#bars i.on{background:var(--acc);box-shadow:0 0 10px var(--glow)}
+#bars i.near{background:rgba(var(--rgb),.65)}
+#bars s{position:absolute;bottom:0;height:26px;border-left:1px solid var(--line2);text-decoration:none;font-family:var(--mono);font-size:12px;color:var(--sub);padding:8px 0 0 4px;white-space:nowrap;pointer-events:none}
+#bars s.k{color:var(--acc)}
+#bars u{position:absolute;bottom:18px;height:8px;border-left:1px solid var(--line);pointer-events:none}
+#bars .life{position:absolute;top:22px;bottom:26px;background:linear-gradient(180deg,rgba(var(--rgb),.13),rgba(var(--rgb),.03));border-top:1px dashed rgba(var(--rgb),.55);pointer-events:none}
+#bars .born{position:absolute;top:0;bottom:26px;border-left:2px solid var(--hi);box-shadow:0 0 10px var(--glow);pointer-events:none}
+#bars .born span{position:absolute;top:2px;left:6px;font-family:var(--mono);font-size:12px;color:var(--hi);white-space:nowrap;text-shadow:0 0 8px var(--glow)}
+#bars .died{border-left-style:dashed}
+#bars .died span{left:auto;right:6px}
+#bars .wk{position:absolute;top:30px;width:9px;height:9px;margin-left:-1px;background:var(--hi);transform:rotate(45deg);box-shadow:0 0 8px var(--glow);cursor:pointer;z-index:1}
+#bars .wk:hover{background:var(--acc)}
+.graph .zoom{display:flex;align-items:center;gap:8px}
+.graph .zoom button{min-height:26px;min-width:30px;padding:0 8px;font-size:15px;line-height:1}
+.graph .zoom button:disabled{opacity:.35;cursor:default}
+.graph .zoom b{min-width:34px;text-align:center}
+#bars .wkt{position:absolute;top:44px;font-family:var(--sans,inherit);font-size:11px;line-height:1.35;color:var(--hi);text-shadow:var(--wktsh);pointer-events:none;overflow:hidden;z-index:1}
+#bars .wkt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bars .wk em{position:absolute;top:-4px;left:12px;transform:rotate(-45deg);font:10px var(--mono);font-style:normal;color:var(--hi)}
+.cursor{position:absolute;top:0;bottom:0;left:50%;width:0;border-left:1px solid var(--acc);box-shadow:0 0 12px var(--glow);pointer-events:none;z-index:2}
+.cursor::before{content:"";position:absolute;top:-1px;left:-7px;border:7px solid transparent;border-top-color:var(--acc)}
+.fade{position:absolute;top:0;bottom:0;width:12%;pointer-events:none;z-index:1}
+.fade.l{left:0;background:linear-gradient(90deg,rgba(var(--bgrgb),.9),transparent)}
+.fade.r{right:0;background:linear-gradient(270deg,rgba(var(--bgrgb),.9),transparent)}
+.hint{font-family:var(--mono);font-size:12px;color:var(--sub);padding:6px 18px 0}
+/* events */
+.right{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.rh{padding:16px 22px 10px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.rh h2{margin:0;font-family:var(--dot);font-weight:400!important;font-size:clamp(22px,2.4vw,30px);line-height:1.1;font-weight:700}
+.rh h2 a{color:inherit;text-decoration:none}
+.rh h2 a:hover{color:var(--acc)}
+#meta{color:var(--acc);font-family:var(--mono);font-size:15px}
+#wkline{flex-basis:100%;display:grid;gap:2px;font-size:15px;color:var(--hi);text-shadow:0 0 10px var(--glow)}
+#wkline:empty{display:none}
+#wkline div{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+#wkline b{font-weight:400;color:var(--acc)}
+#wkline .cur b{color:var(--hi)}
+#wkline .ag{font-family:var(--mono);font-size:13px;color:var(--sub)}
+#wkline .ws::before{content:"◆ ";color:var(--acc)}
+#wkline a,.wr a{color:inherit;text-decoration:underline;text-decoration-color:rgba(var(--rgb),.45);text-underline-offset:3px}
+.wr a::after,#wkline a::after{content:" ↗";font-size:11px;color:var(--sub)}
+#azl{font:12px var(--mono);margin-left:8px}
+#bars .lane{position:absolute;height:20px;border-bottom:2px solid var(--line2);border-left:2px solid var(--line2);pointer-events:none}
+#bars .lane.cur{border-color:var(--acc)}
+#bars .lane span{position:sticky;display:inline-block;padding:0 4px;font:11px/13px var(--mono);color:var(--sub);white-space:nowrap;background:rgba(var(--bgrgb),.75)}
+#bars .lane.cur span{color:var(--hi)}
+#bars .wk.o{width:7px;height:7px;background:var(--acc);box-shadow:none}
+#list{flex:1;overflow-y:auto;padding:0 22px 18px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;position:relative}
+.ev{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:14px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.ev .dt{font-family:var(--mono);font-size:17px;line-height:1;color:var(--sub);text-align:right;white-space:nowrap}
+.ev p{margin:0;font-size:15.5px;overflow-wrap:anywhere}
+.ev a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(var(--rgb),.3);text-underline-offset:3px}
+.ev a:hover{color:var(--acc);text-decoration-color:var(--acc)}
+.sec{position:sticky;font-family:var(--dot);top:0;background:var(--bg2);font-size:14px;color:var(--acc);padding:10px 0 6px;font-weight:700;z-index:1;border-bottom:1px solid var(--line2)}
+.msg{color:var(--sub);padding:24px 0}
+.msg a{color:var(--acc)}
+.src{font-size:13px;color:var(--sub);padding:8px 22px 12px;border-top:1px solid var(--line)}
+.src a{color:var(--sub)}
+@media(max-width:820px){
+  body{overflow:auto}
+  .app{grid-template-columns:minmax(0,1fr);height:auto;min-height:100%}
+  .left{height:auto}
+  .num{font-size:clamp(56px,36cqw,220px)}
+  .graph{height:240px}
+  .right{height:80vh}
+}
+/* ---------- white background with a green accent (overrides the base values above) */
+:root{color-scheme:light;--ink:#1e2633;--sub:#748096;--acc:#2563eb;--hi:#1e40af;--glow:transparent;--panel:rgba(255,255,255,.86);
+--rgb:37,99,235;--bgrgb:255,255,255;--bg:#f5f7fa;--bg2:#fff;--onacc:#fff;--warn:#c2410c;--wktsh:0 0 3px #fff,0 0 3px #fff;--popsh:0 18px 50px rgba(20,30,60,.16);
+--disp:"Inter","Helvetica Neue",Arial,sans-serif;--dot:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;--line:rgba(37,99,235,.16);--line2:rgba(37,99,235,.34)}
+body{text-shadow:none}
+.hud{border:1px solid #e2e7ef;border-radius:14px;box-shadow:0 1px 2px rgba(20,30,60,.05),0 8px 28px rgba(20,30,60,.06)}
+.num{font-weight:300;text-shadow:none;color:#172033;font-size:clamp(56px,min(22vh,24cqw),240px);letter-spacing:-.03em;line-height:1}
+.num::first-letter{color:inherit}
+.rh h2{font-weight:700!important}
+button{border-radius:8px;background:#fff;border-color:#d6deea}
+button:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+#pp{border-color:#d6deea;border-radius:12px}
+#bars i{background:rgba(37,99,235,.28)}
+#bars i.near{background:rgba(37,99,235,.5)}
+#bars i.on{background:var(--acc);box-shadow:none}
+#bars .born{border-left-color:var(--hi);box-shadow:none}
+#bars .wk{background:var(--hi);box-shadow:none}
+#bars .wk.o{background:var(--acc)}
+.cursor{box-shadow:none}
+.sec{font-weight:700}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="app">
+  <section class="left">
+    <div class="top">
+      <div class="lab"><a class="home" href="index.html" title="トップへ">その本、いつ書いた？</a><b id="ago">今年</b><b id="cnt"></b><b id="age"></b>
+        <button class="set" id="pbtn" type="button" aria-expanded="false" aria-controls="pp">人物を登録</button><a class="help" href="tsukaikata.html">つかいかた</a>
+      </div>
+      <div id="pp" role="dialog" aria-label="人物の登録と切り替え">
+        <h4>人物を選ぶ</h4>
+        <div class="pl" id="plist"></div>
+        <div id="wsec" hidden>
+          <h4 id="wh">代表作</h4>
+          <div id="wlist"></div>
+          <form id="wform" autocomplete="off">
+            <input id="wt" maxlength="60" placeholder="作品名（例：こころ）" aria-label="作品名">
+            <input id="wy" type="number" inputmode="numeric" placeholder="年" aria-label="発表した年">
+            <button type="submit">追加</button>
+            <span id="werr" aria-live="polite"></span>
+          </form>
+          <button type="button" id="wfetch">ウィキペディアとWikidataから作品の候補を読み込む</button>
+          <div id="wcand" aria-live="polite"></div>
+        </div>
+        <h4 id="pfh">人物を追加</h4>
+        <form id="pform" autocomplete="off">
+          <input id="pname" class="wide" maxlength="40" placeholder="名前（例：夏目漱石）" aria-label="名前">
+          <button type="button" id="psearch">検索</button>
+          <div id="pcand" aria-live="polite"></div>
+          <span class="yl">生年・没年</span>
+          <input id="pb" type="number" inputmode="numeric" placeholder="生年" aria-label="生まれた年">
+          <input id="pd" type="number" inputmode="numeric" placeholder="没年" aria-label="亡くなった年（存命なら空欄）">
+          <div class="acts"><span id="perr" aria-live="polite"></span><button type="button" id="pnew" hidden>新規に戻る</button><button type="button" id="pclose">閉じる</button><button type="submit" id="psave">追加</button></div>
+        </form>
+      </div>
+      <div class="num" id="ny">2026</div>
+    </div>
+    <div class="graph hud">
+      <div class="lab"><span>EVENTS / YEAR</span><span class="zoom"><button type="button" id="zout" aria-label="ズームアウト">−</button><b id="zlv">×1</b><button type="button" id="zin" aria-label="ズームイン">＋</button></span><b>0001 — 2100</b></div>
+      <div class="wrapg">
+        <div id="strip" tabindex="0" aria-label="年ごとの出来事の数。左右にスクロールして年を選ぶ"><div id="bars"></div></div>
+        <div class="fade l"></div><div class="fade r"></div>
+        <div class="cursor"></div>
+      </div>
+      <div class="hint">横にスクロール・ドラッグで年を移動。棒をクリックでその年へ。棒の高さは出来事の数（対数）。＋−ボタン・＋−キー・Ctrl+ホイール・ピンチでズーム。<span id="bhint"></span></div>
+    </div>
+  </section>
+  <section class="right hud">
+    <div class="rh"><h2><a id="title" href="#" target="_blank" rel="noopener">2026年の出来事</a></h2><span id="meta"></span><div id="wkline"></div></div>
+    <div id="list"><p class="msg">読み込み中…</p></div>
+    <div class="src">出典：<a id="srclink" href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>（CC BY-SA 4.0）。グラフの件数は2026年12月14日時点の集計。</div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const YMIN=1,YMAX=2100,ZOOMS=[6,12,24,48,96];
+let zi=0;try{zi=Math.max(0,Math.min(ZOOMS.length-1,+localStorage.getItem('anohi-zoom')||0))}catch(e){}
+let BW=ZOOMS[zi],bw=4;
+// number of できごと items on each ja.wikipedia year page (index 0 = 1年), counted 2026-12-14
+const COUNTS="5,4,3,4,4,7,6,4,6,3,0,4,4,6,1,0,0,1,0,0,1,1,4,2,1,0,3,5,1,6,4,4,5,0,1,3,2,1,1,2,3,1,1,4,1,0,1,3,2,1,1,0,2,1,3,2,1,1,1,0,1,3,1,2,0,2,5,5,6,4,2,1,3,1,1,0,0,0,2,1,1,0,1,1,0,0,0,0,0,0,1,0,0,1,0,1,1,2,2,1,0,0,0,0,1,2,1,2,0,2,1,0,1,0,0,0,2,1,0,0,0,1,0,0,2,0,0,5,0,0,1,2,0,0,1,0,0,1,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,1,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,2,1,0,0,0,2,2,0,6,8,3,1,0,2,1,2,0,3,1,6,2,2,2,6,16,1,1,4,3,1,1,3,1,3,2,5,3,3,3,5,2,1,2,1,8,1,0,2,0,0,3,1,1,0,8,3,2,2,2,0,2,0,6,1,1,3,1,3,2,2,1,3,2,1,1,0,3,0,0,1,2,2,1,0,2,1,3,1,1,2,0,1,1,0,0,1,1,0,1,0,1,1,1,0,0,1,1,2,2,0,0,0,1,1,0,2,4,3,2,3,2,2,3,2,2,0,2,3,1,4,2,0,1,2,2,1,1,0,2,1,5,4,1,0,1,2,1,0,0,2,3,1,0,1,1,0,2,0,1,0,0,0,1,0,0,4,3,3,1,1,0,0,1,1,0,0,0,0,0,3,2,1,2,0,0,3,1,1,2,0,0,4,1,0,3,1,0,1,1,1,2,2,2,0,0,0,1,2,2,2,2,2,1,1,2,4,7,5,3,2,2,1,2,2,1,1,3,2,2,5,2,5,1,1,1,0,1,2,1,0,1,2,0,6,0,0,0,3,0,0,0,0,1,0,1,1,0,0,0,3,0,0,1,0,0,4,0,3,1,0,1,1,1,1,1,0,2,1,2,2,0,0,0,1,0,0,0,2,5,2,0,2,1,1,1,3,1,1,0,0,2,2,0,2,1,1,0,0,0,3,1,1,3,0,2,1,0,0,2,0,0,0,0,1,0,0,1,0,1,1,2,1,1,0,1,2,0,0,2,1,0,1,0,3,1,3,2,1,3,3,9,5,7,3,3,0,3,1,1,1,0,0,1,0,2,0,2,0,3,2,1,1,0,3,1,1,0,0,2,1,0,0,0,2,2,0,1,0,1,1,2,1,0,3,1,0,2,3,3,2,1,4,1,5,1,1,1,1,1,4,3,0,1,0,0,1,3,2,1,2,2,2,1,3,1,1,3,2,1,2,2,2,2,2,3,1,3,3,2,1,4,1,2,0,4,3,4,1,1,1,0,1,5,2,1,2,5,1,5,4,4,11,5,2,2,4,2,2,3,3,1,4,4,4,3,4,3,14,5,5,7,8,2,6,9,2,6,9,7,3,5,15,3,1,5,2,3,2,10,4,3,5,9,1,1,3,5,3,9,7,7,3,3,11,8,3,7,18,12,1,3,4,3,3,2,0,3,4,2,5,2,1,1,2,3,1,2,1,1,1,3,2,2,2,1,3,2,1,1,2,0,1,1,3,4,1,12,3,2,4,5,4,3,2,1,6,1,5,5,1,3,1,5,7,6,2,2,1,4,4,3,3,1,3,3,3,4,4,4,3,2,3,5,4,3,3,3,6,2,2,4,8,2,1,3,3,1,2,2,2,4,2,3,3,1,2,5,4,2,2,4,3,6,10,2,3,3,2,9,7,0,2,4,3,5,3,4,3,5,6,3,2,2,2,2,3,3,2,3,4,1,5,2,2,3,2,3,3,4,3,2,4,2,3,3,2,6,2,1,2,1,3,1,3,4,4,3,3,3,3,3,2,3,4,5,5,5,4,2,3,5,3,3,6,5,5,4,4,3,2,4,3,2,6,5,3,3,3,1,2,3,2,0,1,0,0,2,2,2,0,4,2,0,3,0,1,3,2,0,1,1,1,2,0,1,0,0,0,0,0,1,0,1,2,0,1,4,0,2,0,2,3,3,0,3,4,3,1,0,0,0,1,3,0,0,0,0,3,1,0,0,0,0,0,1,1,3,1,1,0,0,1,0,2,0,9,4,2,0,0,0,2,0,0,1,1,0,0,0,1,1,1,2,2,6,3,2,1,0,1,1,1,1,1,0,2,6,8,7,1,3,4,1,2,3,1,2,2,3,6,5,3,2,2,3,4,1,1,2,1,4,2,1,2,2,0,3,4,1,2,3,3,4,5,5,1,4,2,6,1,4,3,3,1,0,4,0,1,1,2,3,2,1,1,1,1,1,1,5,7,1,1,9,0,2,7,6,2,1,2,3,0,1,3,1,1,1,1,1,2,4,5,4,8,1,0,3,0,1,1,1,6,8,4,3,2,2,1,1,1,0,2,3,4,3,0,1,1,0,2,0,1,0,1,1,0,4,1,2,2,3,2,19,3,2,2,4,0,2,0,1,2,0,1,2,2,3,2,2,3,1,1,1,4,2,1,5,0,3,4,2,5,14,0,3,2,16,1,1,2,5,7,0,2,3,1,5,1,1,1,1,4,2,3,3,4,15,19,3,8,3,14,6,10,3,6,6,6,4,1,1,0,5,0,2,3,6,3,5,4,3,5,2,0,0,4,4,2,5,1,3,3,0,4,3,1,1,4,1,2,2,3,2,5,0,0,2,3,4,1,1,3,1,0,1,0,1,5,1,1,2,0,2,1,4,0,2,1,2,3,1,0,0,4,2,0,5,1,0,2,2,3,0,1,3,4,3,5,5,2,6,4,5,3,3,2,0,2,1,0,1,4,0,2,2,0,2,5,2,2,4,2,1,2,1,3,0,4,1,2,0,3,1,2,0,1,1,0,1,0,1,2,2,0,1,2,0,0,1,3,1,3,0,3,3,0,4,1,0,24,2,2,7,4,5,2,2,1,1,0,1,1,3,2,5,0,2,3,5,1,0,0,3,0,1,3,1,3,2,1,0,0,0,1,10,3,4,2,0,1,1,11,1,2,1,0,1,4,1,3,0,1,5,1,3,1,0,1,2,2,1,4,2,1,5,4,6,6,8,4,6,5,6,9,12,4,8,7,5,7,9,8,7,6,3,10,3,1,1,3,1,2,4,2,9,8,8,7,5,6,10,7,4,7,3,3,7,5,1,3,4,1,2,3,2,4,7,1,2,6,1,6,2,6,3,3,2,8,1,0,4,2,1,2,1,3,0,4,0,2,2,1,2,3,3,1,1,1,1,4,0,3,3,6,3,1,2,3,7,3,3,2,0,1,5,0,9,6,8,10,2,4,4,3,4,7,4,2,6,4,2,2,7,4,6,7,15,7,4,2,12,1,6,2,1,3,2,2,5,5,4,1,8,3,4,0,2,19,7,3,2,2,4,6,2,4,0,1,4,3,2,8,3,8,4,5,2,6,8,6,3,4,3,6,5,4,9,6,6,4,5,6,3,4,6,8,3,4,21,0,3,6,5,12,4,2,6,11,8,7,6,0,4,4,5,7,11,8,6,7,11,4,4,7,12,10,6,7,7,5,7,14,4,4,6,8,8,2,14,8,6,7,4,6,8,6,5,5,6,6,8,11,8,7,3,10,10,5,8,10,8,5,4,6,9,6,4,6,5,5,8,6,11,7,7,6,11,12,8,6,4,10,7,5,6,8,4,3,4,9,5,7,5,6,4,7,5,6,9,7,4,9,11,3,3,11,15,2,3,6,2,6,1,3,5,3,9,11,11,7,4,3,6,4,7,7,4,7,3,4,7,3,8,7,6,7,9,5,19,6,16,10,8,13,11,11,12,8,8,14,7,11,9,7,6,11,120,135,156,84,62,67,69,77,61,10,9,9,6,4,12,12,11,14,11,19,12,9,18,14,16,12,9,11,11,10,10,13,13,10,14,9,19,13,6,12,10,19,8,26,11,10,20,29,22,38,17,27,31,31,18,14,19,16,21,16,14,18,17,17,22,10,20,27,23,18,18,14,24,25,27,30,15,17,16,24,19,21,17,10,14,17,23,20,11,13,20,16,15,24,20,21,20,19,18,25,20,22,16,19,21,26,30,23,36,22,20,8,15,22,48,15,11,13,44,47,22,38,59,53,53,59,52,63,132,61,56,54,80,53,55,36,58,52,44,55,49,63,58,45,62,64,75,48,56,71,50,37,48,50,55,26,43,26,59,54,96,95,121,43,67,62,56,62,64,46,60,22,77,58,62,41,51,68,79,72,68,51,70,57,55,68,74,130,114,49,102,85,84,127,97,80,99,150,79,101,147,130,112,179,132,168,229,50,90,37,43,19,49,87,107,91,84,69,108,112,103,70,132,88,140,98,91,109,74,0,72,87,99,35,42,31,26,37,23,44,42,42,32,36,30,56,38,31,62,70,74,84,36,45,58,0,44,43,51,37,64,63,40,62,81,108,127,179,168,151,117,187,91,148,98,133,155,541,92,84,75,112,160,122,198,694,988,0,0,0,0,0,4,2,1,1,2,0,3,1,0,0,1,0,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0".split(',').map(Number);
+const MAX=Math.max(...COUNTS);
+const THIS=new Date().getFullYear();
+let year=THIS;
+const cache=new Map();let reqId=0,loadTimer=0;
+// birth year: kept only in this browser's localStorage
+// people (name, birth year, death year or null): kept only in this browser's localStorage
+const PK='anohi-people',SK='anohi-sel';
+let people=[],cur=null,editing=null;
+try{people=JSON.parse(localStorage.getItem(PK)||'[]').filter(p=>p&&p.name&&p.b>=YMIN&&p.b<=YMAX)}catch(e){people=[]}
+try{ // carry over the single birth year saved by the earlier version
+  const old=parseInt(localStorage.getItem('anohi-born'),10);
+  if(!people.length&&old>=YMIN&&old<=YMAX){people=[{id:'me',name:'自分',b:old,d:null}];localStorage.setItem(PK,JSON.stringify(people));localStorage.setItem(SK,'me')}
+  localStorage.removeItem('anohi-born');
+}catch(e){}
+try{cur=people.find(p=>p.id===localStorage.getItem(SK))||null}catch(e){}
+const savePeople=()=>{try{localStorage.setItem(PK,JSON.stringify(people));localStorage.setItem(SK,cur?cur.id:'')}catch(e){}};
+const span=p=>`${p.b}–${p.d||''}`;
+// people drawn on the graph: the selected one plus everyone switched to 重ねる
+const shownPeople=()=>people.filter(p=>p.show||(cur&&p.id===cur.id));
+function ageText(p,y){
+  const {b,d}=p;
+  if(y<b)return `生まれる${b-y}年前`;
+  if(y===b)return '生まれた年';
+  if(d&&y===d)return `亡くなった年（${d-b}歳）`;
+  if(d&&y>d)return `没後${y-d}年`;
+  if(d||y<=THIS)return `${y-b}歳のとき`;
+  return `${y-b}歳になる年`;
+}
+const azURL=id=>'https://www.aozora.gr.jp/cards/'+id+'.html';
+const workHTML=w=>w.az?`<a href="${esc(azURL(w.az))}" target="_blank" rel="noopener" title="青空文庫で読む">『${esc(w.t)}』</a>`:`『${esc(w.t)}』`;
+
+// ---------- big year
+function drawYear(){
+  $('ny').textContent=String(year).padStart(4,'0');
+  const diff=THIS-year;
+  $('ago').textContent=diff>0?`${diff}年前`:diff<0?`${-diff}年後`:'今年';
+  $('cnt').textContent=`出来事 ${COUNTS[year-1]}件`;
+  $('age').textContent=cur?`${cur.name} · ${ageText(cur,year)}`:'';
+  // one line per person on the graph: age that year, and works of that year (linked to 青空文庫 when found)
+  $('wkline').innerHTML=shownPeople().filter(p=>p.id===(cur&&cur.id)||year>=p.b-20&&year<=(p.d||THIS)+50).map(p=>{
+    const ws=(p.works||[]).filter(w=>w.y===year);
+    return `<div class="${cur&&p.id===cur.id?'cur':''}"><b>${esc(p.name)}</b><span class="ag">${ageText(p,year)}</span>${ws.length?`<span class="ws">${ws.map(workHTML).join(' ')}</span>`:''}</div>`}).join('');
+}
+function drawPeopleUI(){
+  $('pbtn').textContent=cur?`${cur.name} ${span(cur)}`:people.length?'人物を選ぶ':'人物を登録';
+  $('bhint').textContent=cur?` B で${cur.name}の生年へ${cur.d?'、D で没年へ':''}。`:'';
+  $('plist').innerHTML=people.length?people.map(p=>`<div class="pr"><button type="button" class="pick${cur&&cur.id===p.id?' cur':''}" data-id="${esc(p.id)}"><span>${esc(p.name)}</span><small>${esc(span(p))}</small></button><button type="button" class="mini ov" data-ov="${esc(p.id)}" aria-pressed="${!!(p.show||cur&&cur.id===p.id)}" ${cur&&cur.id===p.id?'disabled title="選んでいる人はいつも表示されます"':`title="${esc(p.name)}をグラフに重ねる"`}>${cur&&cur.id===p.id?'表示中':p.show?'重ね中':'重ねる'}</button><button type="button" class="mini" data-edit="${esc(p.id)}" aria-label="${esc(p.name)}を編集">編集</button><button type="button" class="mini" data-del="${esc(p.id)}" aria-label="${esc(p.name)}を削除">削除</button></div>`).join('')
+    +`<div class="pr"><button type="button" class="pick${cur?'':' cur'}" data-id=""><span>表示しない</span><small></small></button></div>`
+    :'<p class="none">まだ誰も登録されていません。下から追加してください。</p>';
+}
+function choose(p,jump){cur=p;savePeople();drawPeopleUI();drawWorks();buildBars();drawYear();if(p&&jump)setYear(p.b,'smooth')}
+
+// ---------- works of the current person: [{t:title, y:year}]
+let wcands=[];
+function drawWorks(){
+  $('wsec').hidden=!cur;
+  if(!cur)return;
+  $('wh').innerHTML=`${esc(cur.name)}の代表作${cur.azid?`<a id="azl" href="https://www.aozora.gr.jp/index_pages/person${esc(String(+cur.azid))}.html" target="_blank" rel="noopener">青空文庫の作品一覧 ↗</a>`:''}`;
+  const ws=(cur.works||[]).slice().sort((a,b)=>a.y-b.y);
+  $('wlist').innerHTML=ws.length?ws.map(w=>`<div class="wr"><button type="button" class="wy" data-wgo="${w.y}">${w.y}</button><span>${workHTML(w)}</span><button type="button" class="mini" data-wdel="${esc(w.t)}|${w.y}" aria-label="『${esc(w.t)}』を削除">削除</button></div>`).join('')
+    :'<p class="none">まだありません。下で追加するか、Wikidataから候補を読み込めます。</p>';
+  setTimeout(()=>linkAozora(cur));
+}
+// ---------- 青空文庫: Wikidata knows the 青空文庫 author ID (P7311) and work IDs (P7312) of many authors and works.
+// Works registered here are matched to them by title; matched works get a link to their 青空文庫 card.
+const kanaN=t=>normT(t.normalize('NFKC')).replace(/[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ]/g,c=>String.fromCharCode(c.charCodeAt(0)+1)).replace(/[・、。,.!！?？ー〜～\-]/g,'').toLowerCase();
+const azCache=new Map(),azBusy=new Set();
+async function linkAozora(p){
+  if(!p||!(p.works||[]).length||p.azN===p.works.length||azBusy.has(p.id))return;
+  azBusy.add(p.id);
+  try{
+    const page=p.wt||p.name;
+    let r=azCache.get(page);
+    if(!r){
+      const lit='"'+page.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"@ja';
+      const q=`SELECT ?aid ?id ?wl ?wt WHERE { VALUES ?t { ${lit} } ?art schema:about ?item; schema:isPartOf <https://ja.wikipedia.org/>; schema:name ?t.
+ OPTIONAL{?item wdt:P7311 ?aid} OPTIONAL{ ?w wdt:P50 ?item; wdt:P7312 ?id. OPTIONAL{?w rdfs:label ?wl FILTER(lang(?wl)="ja")}
+ OPTIONAL{?a2 schema:about ?w; schema:isPartOf <https://ja.wikipedia.org/>; schema:name ?wt} } }`;
+      const res=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{headers:{Accept:'application/sparql-results+json'}});
+      if(!res.ok)throw new Error(res.status);
+      const rows=(await res.json()).results.bindings;
+      r={aid:null,map:new Map()};
+      for(const x of rows){
+        if(x.aid&&!r.aid)r.aid=x.aid.value;
+        if(!x.id)continue;
+        for(const k of [x.wl,x.wt])if(k){const n=kanaN(k.value);if(n&&!r.map.has(n))r.map.set(n,x.id.value)}
+      }
+      azCache.set(page,r);
+    }
+    if(r.aid)p.azid=r.aid;
+    for(const w of p.works){const id=r.map.get(kanaN(w.t));if(id)w.az=id;else delete w.az}
+    p.azN=p.works.length;
+    savePeople();
+    if(cur&&cur.id===p.id&&$('pp').classList.contains('on'))drawWorks();
+    drawYear();
+  }catch(e){/* offline or Wikidata busy: try again next time */}
+  finally{azBusy.delete(p.id)}
+}
+function addWork(t,y){
+  if(!cur)return;
+  cur.works=(cur.works||[]).filter(w=>!(w.t===t&&w.y===y));
+  cur.works.push({t,y});
+}
+$('wform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=$('wt').value.trim(),y=parseInt($('wy').value,10);
+  if(!t){$('werr').textContent='作品名を入れてください';return}
+  if(!(y>=YMIN&&y<=YMAX)){$('werr').textContent='年を入れてください';return}
+  $('werr').textContent='';addWork(t,y);$('wt').value=$('wy').value='';
+  savePeople();drawWorks();buildBars();drawYear();$('wt').focus();
+});
+$('wlist').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.wgo)setYear(+b.dataset.wgo,'smooth');
+  else if(b.dataset.wdel){const i=b.dataset.wdel.lastIndexOf('|'),t=b.dataset.wdel.slice(0,i),y=+b.dataset.wdel.slice(i+1);
+    cur.works=(cur.works||[]).filter(w=>!(w.t===t&&w.y===y));savePeople();drawWorks();buildBars();drawYear()}
+});
+// ---------- candidate works of a person, from three places:
+//  1. the 作品一覧 / 著作 section of the person's ja.wikipedia article (lines like 「* [[吾輩は猫である]]（1905年1月 - …）」)
+//  2. Wikidata: notable work (P800) of the person, and works whose author (P50) is the person
+//  3. for works still without a year: the first plausible year in the work's own Wikipedia intro (marked 推定)
+const WAPI='https://ja.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&';
+const normT=t=>t.replace(/[『』「」〈〉《》\s]/g,'').replace(/[（(][^）)]*[）)]$/,'');
+const SEC_OK=/作品|著作|著書|作品一覧|主な作品|主要作品|小説|詩集|童話/;
+const SEC_NG=/映像化|関連作品|描いた|題材|を演じた|翻案|派生|登場する|モデル|二次|研究|評伝|伝記/;
+async function wikiListWorks(page,p){
+  const lo=p.b-5,hi=(p.d||THIS)+40;
+  const secs=async pg=>{const j=await (await fetch(WAPI+'action=parse&prop=sections&redirects=1&page='+encodeURIComponent(pg))).json();return j.parse?j.parse.sections:null};
+  let pg=page,ss=await secs(pg);
+  const STRONG=/^(主な|主要)?(作品|著作|著書|作品・著作|著作・作品)(一覧|リスト|目録)?$/;
+  let pick=(ss||[]).filter(s=>STRONG.test(s.line.trim()));
+  if(!pick.length)pick=(ss||[]).filter(s=>SEC_OK.test(s.line)&&!SEC_NG.test(s.line)&&!/特徴|評価|影響|出版|生涯|執筆|作風|論|問題/.test(s.line));
+  if(!pick.length){ // some authors keep the list on its own page
+    for(const alt of [`${page}の作品一覧`,`${page}の作品`]){const s2=await secs(alt);if(s2){pg=alt;ss=s2;pick=[{index:'',line:alt}];break}}
+  }
+  if(!pick.length)return [];
+  // read only the outermost matching sections (a section's wikitext includes its subsections)
+  const top=[];for(const s of pick){if(!top.some(t=>t.index&&s.number&&s.number.startsWith(t.number+'.')))top.push(s)}
+  const out=[];
+  for(const s of top.slice(0,4)){
+    const j=await (await fetch(WAPI+'action=parse&prop=wikitext&redirects=1&page='+encodeURIComponent(pg)+(s.index?'&section='+encodeURIComponent(s.index):''))).json();
+    const text=j.parse&&j.parse.wikitext||'';
+    let skip=false;
+    for(let line of text.split('\n')){
+      const h=line.match(/^=+\s*(.*?)\s*=+\s*$/);
+      if(h){skip=SEC_NG.test(h[1])||/全集|選集|翻訳|英訳|映像|ドラマ|映画|舞台|漫画|ゲーム/.test(h[1]);continue}
+      if(skip||!/^:?[*#](?![*#])/.test(line))continue;
+      line=line.replace(/^:?[*#]\s*/,'').replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<ref.*$/g,'')
+        .replace(/\{\{[^{}]*\}\}/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/'''?/g,'').replace(/<[^>]+>/g,'').replace(/※.*$/,'').trim();
+      let t='',rest=line;
+      const q=line.match(/^[^『「（(]{0,8}[『「]([^』」]+)[』」]/);
+      if(q){t=q[1];rest=line.slice(q[0].length)}
+      else{const m=line.match(/^([^（(、,:：\-–]+)/);if(m){t=m[1];rest=line.slice(m[0].length)}}
+      t=t.trim();if(!t||t.length>40||/^\d/.test(t))continue;
+      const y=[...rest.matchAll(/(\d{3,4})年/g)].map(m=>+m[1]).find(y=>y>=lo&&y<=hi)??null;
+      out.push({t,y,src:'一覧'});
+    }
+  }
+  return out;
+}
+async function wikidataWorks(page){
+  const lit=t=>'"'+t.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"@ja';
+  // two separate queries: combining them with UNION times out on the Wikidata server
+  const q=link=>`SELECT ?wl ?wt ?y WHERE { VALUES ?t { ${lit(page)} } ?a schema:about ?item; schema:isPartOf <https://ja.wikipedia.org/>; schema:name ?t.
+ ${link} ?w rdfs:label ?wl FILTER(lang(?wl)="ja")
+ OPTIONAL{?art schema:about ?w; schema:isPartOf <https://ja.wikipedia.org/>; schema:name ?wt}
+ OPTIONAL{?w wdt:P577 ?pd} OPTIONAL{?w wdt:P571 ?inc} BIND(YEAR(COALESCE(?pd,?inc)) AS ?y) }`;
+  const run=async(link,top)=>{
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+    try{
+      const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q(link)),{signal:ctl.signal,headers:{Accept:'application/sparql-results+json'}});
+      if(!r.ok)throw new Error(r.status);
+      const j=await r.json();
+      return j.results.bindings.map(row=>({t:row.wl.value,y:row.y?+row.y.value:null,wt:row.wt&&row.wt.value,top,src:'Wikidata'}));
+    }finally{clearTimeout(tm)}
+  };
+  const [a,b]=await Promise.allSettled([run('?item wdt:P800 ?w.',true),run('?w wdt:P50 ?item.',false)]);
+  if(a.status==='rejected'&&b.status==='rejected')throw a.reason;
+  return [...(a.value||[]),...(b.value||[])];
+}
+async function fetchWorks(p){
+  const page=p.wt||p.name;
+  const [wl,wd]=await Promise.allSettled([wikiListWorks(page,p),wikidataWorks(page)]);
+  if(wl.status==='rejected'&&wd.status==='rejected')throw new Error('offline');
+  const by=new Map();
+  const put=w=>{
+    const k=normT(w.t);if(!k)return;
+    let o=by.get(k);
+    if(!o){o={t:w.t.replace(/\s*[（(][^）)]*[）)]$/,''),yl:null,yd:null,wt:null,top:false,src:new Set(),est:false};by.set(k,o)}
+    o.src.add(w.src);if(w.top)o.top=true;if(!o.wt&&w.wt)o.wt=w.wt;
+    if(w.y!==null){if(w.src==='一覧'){if(o.yl===null)o.yl=w.y}else if(o.yd===null||w.y<o.yd)o.yd=w.y}
+  };
+  if(wl.status==='fulfilled')wl.value.forEach(put);
+  if(wd.status==='fulfilled')wd.value.forEach(put);
+  const list=[...by.values()];for(const o of list)o.y=o.yl??o.yd;
+  // guess missing years from the works' own articles (at most 40 look-ups)
+  const need=list.filter(w=>w.y===null).slice(0,40);
+  for(const w of need)if(!w.wt)w.wt=w.t;
+  const lo=p.b-5,hi=(p.d||THIS)+40;
+  for(let i=0;i<need.length;i+=20){
+    const chunk=need.slice(i,i+20);
+    try{
+      const rj=await (await fetch(WAPI+'action=query&prop=extracts&exintro=1&explaintext=1&exlimit=20&exchars=300&redirects=1&titles='+encodeURIComponent(chunk.map(w=>w.wt).join('|')))).json();
+      const alias={};for(const x of [...(rj.query.normalized||[]),...(rj.query.redirects||[])])alias[x.from]=x.to;
+      const ex={};for(const pg of rj.query.pages||[])ex[pg.title]=pg.extract||'';
+      for(const w of chunk){
+        let t=w.wt;for(let n=0;alias[t]&&n<5;n++)t=alias[t];
+        const e=ex[t]||'';if(!e.includes(p.name.replace(/\s/g,'').slice(0,2)))continue; // the article should mention the author
+        const m=[...e.matchAll(/(\d{3,4})年/g)].map(m=>+m[1]).find(y=>y>=lo&&y<=hi);
+        if(m){w.y=m;w.est=true}
+      }
+    }catch(e){}
+  }
+  for(const w of list){w.tag=w.top?'代表作':w.src.has('一覧')?'一覧':'Wikidata'}
+  return list.sort((a,b)=>(a.y??1e9)-(b.y??1e9)||a.t.localeCompare(b.t,'ja'));
+}
+function drawCands(){
+  const have=new Set((cur.works||[]).map(w=>w.t));
+  const n=wcands.length,ny=wcands.filter(w=>w.y!==null).length;
+  $('wcand').innerHTML=n?
+    `<p>${n}作品が見つかりました（年がわかるもの${ny}）。代表作と、ウィキペディアの作品一覧とWikidataの両方にある作品にチェックを入れてあります。年は直せます。「推定」は作品の記事の冒頭から読み取った年です。</p>`
+    +`<div class="acts sel"><button type="button" data-sel="all">年があるものを全部</button><button type="button" data-sel="top">代表作だけ</button><button type="button" data-sel="none">全部外す</button></div>`
+    +wcands.map((w,i)=>{const had=have.has(w.t);const on=!had&&w.y!==null&&(w.top||(w.src.has('一覧')&&w.src.has('Wikidata')));
+      return `<label class="wc"><input type="checkbox" data-i="${i}"${on?' checked':''}${had?' disabled':''}><input type="number" class="cy" data-i="${i}" value="${w.y??''}" placeholder="年" aria-label="『${esc(w.t)}』の年"><span>『${esc(w.t)}』 <em class="t-${w.tag==='代表作'?'top':'x'}">${w.tag}</em>${had?' <em>登録済み</em>':w.est?' <em>推定</em>':w.y===null?' <em>年不明</em>':''}</span></label>`}).join('')
+    +`<div class="acts"><button type="button" id="wclose">やめる</button><button type="button" id="wadd">チェックした作品を追加</button></div>`
+    :'<p>作品が見つかりませんでした。上の欄から手で追加してください。</p>';
+}
+$('wfetch').onclick=async()=>{
+  if(!cur)return;
+  const who=cur;
+  $('wcand').innerHTML='<p>ウィキペディアとWikidataから読み込み中…</p>';
+  try{wcands=await fetchWorks(who);if(who!==cur)return;drawCands()}
+  catch(e){$('wcand').innerHTML='<p>読み込めませんでした。ネットにつながっているか確認してください。</p>'}
+};
+$('wcand').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='wclose'){$('wcand').innerHTML='';return}
+  if(b.dataset.sel){
+    for(const cb of $('wcand').querySelectorAll('input[type=checkbox]:not(:disabled)')){
+      const w=wcands[+cb.dataset.i],y=$('wcand').querySelector(`.cy[data-i="${cb.dataset.i}"]`).value;
+      cb.checked=b.dataset.sel==='all'?!!y:b.dataset.sel==='top'?(w.tag==='代表作'&&!!y):false;
+    }
+    return;
+  }
+  if(b.id==='wadd'){
+    let n=0,skip=0;
+    for(const cb of $('wcand').querySelectorAll('input[type=checkbox]:checked:not(:disabled)')){
+      const w=wcands[+cb.dataset.i],y=parseInt($('wcand').querySelector(`.cy[data-i="${cb.dataset.i}"]`).value,10);
+      if(w&&y>=YMIN&&y<=YMAX){addWork(w.t,y);n++}else skip++;
+    }
+    savePeople();drawWorks();buildBars();drawYear();
+    $('wcand').innerHTML=`<p>${n}作品を追加しました。${skip?`年が空欄の${skip}作品は追加していません。`:''}</p>`;
+  }
+});
+$('wcand').addEventListener('input',e=>{if(e.target.classList.contains('cy')&&e.target.value){const cb=$('wcand').querySelector(`input[type=checkbox][data-i="${e.target.dataset.i}"]`);if(cb&&!cb.disabled)cb.checked=true}});
+function resetForm(){editing=null;$('pname').value=$('pb').value=$('pd').value='';delete $('pname').dataset.wt;$('pcand').innerHTML='';$('perr').textContent='';$('pfh').textContent='人物を追加';$('psave').textContent='追加';$('pnew').hidden=true}
+function openPanel(on){$('pp').classList.toggle('on',on);$('pbtn').setAttribute('aria-expanded',on);if(on){drawPeopleUI();drawWorks();$('wcand').innerHTML='';$('werr').textContent='';resetForm();(people.length?$('plist').querySelector('button'):$('pname')).focus()}}
+$('pbtn').onclick=()=>openPanel(!$('pp').classList.contains('on'));
+$('pclose').onclick=()=>openPanel(false);
+$('pnew').onclick=resetForm;
+$('pp').addEventListener('keydown',e=>{if(e.key==='Escape'){openPanel(false);$('pbtn').focus()}});
+document.addEventListener('pointerdown',e=>{if($('pp').classList.contains('on')&&!e.target.closest('#pp,#pbtn'))openPanel(false)});
+$('plist').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ov){const p=people.find(x=>x.id===b.dataset.ov);if(!p)return;p.show=!p.show;savePeople();drawPeopleUI();buildBars();drawYear();return}
+  if(b.dataset.id!==undefined){choose(people.find(p=>p.id===b.dataset.id)||null,true);openPanel(false)}
+  else if(b.dataset.edit){const p=people.find(x=>x.id===b.dataset.edit);if(!p)return;editing=p.id;$('pname').value=p.name;$('pb').value=p.b;$('pd').value=p.d||'';$('pfh').textContent=`${p.name}を編集`;$('psave').textContent='保存';$('pnew').hidden=false;$('perr').textContent='';$('pname').focus()}
+  else if(b.dataset.del){
+    if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='本当に？';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='削除'}},3000);return}
+    people=people.filter(p=>p.id!==b.dataset.del);
+    if(cur&&cur.id===b.dataset.del)cur=null;
+    if(editing===b.dataset.del)resetForm();
+    savePeople();drawPeopleUI();buildBars();drawYear();
+  }
+});
+// ---------- look a person up on ja.wikipedia and read the birth/death years from the article's intro
+// The intro starts like 「夏目 漱石（なつめ そうせき、慶応3年1月5日〈1867年2月9日〉 - 1916年〈大正5年〉12月9日）は、…」.
+// Split the first bracket at " - " and take the largest year on each side (era years such as 慶応3年 are small).
+function lifeYears(text){
+  const s=text.slice(0,400);
+  let i=s.search(/[（(]/),inner=s;
+  if(i>=0){let dep=0,j=i;for(;j<s.length;j++){const c=s[j];if(c==='（'||c==='(')dep++;else if(c==='）'||c===')'){dep--;if(!dep)break}}inner=s.slice(i+1,j)}
+  const parts=inner.split(/\s*[-–−―〜~]\s*/);
+  const yearsIn=t=>[...t.matchAll(/(紀元前)?(\d{1,4})年/g)].map(m=>m[1]?-+m[2]:+m[2]);
+  let bi=parts.findIndex(p=>yearsIn(p).length);
+  if(bi<0)return null;
+  const by=yearsIn(parts[bi]);if(by.some(y=>y<0))return {bc:true};
+  const b=Math.max(...by);
+  const rest=parts.slice(bi+1).join(' ');
+  const dy=yearsIn(rest).filter(y=>y>=b);
+  const d=dy.length?Math.max(...dy.slice(0,3)):null;
+  return {b,d:d&&d<=THIS?d:null};
+}
+// Wikidata: birth (P569) / death (P570) of the articles that are about a human (P31 = Q5)
+async function wikidataLives(titles){
+  const lit=t=>'"'+t.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"@ja';
+  const q=`SELECT ?t ?b ?bp ?d ?dp WHERE { VALUES ?t { ${titles.map(lit).join(' ')} } ?a schema:about ?item; schema:isPartOf <https://ja.wikipedia.org/>; schema:name ?t. ?item wdt:P31 wd:Q5.
+ OPTIONAL{?item p:P569/psv:P569 ?bv. ?bv wikibase:timeValue ?b; wikibase:timePrecision ?bp}
+ OPTIONAL{?item p:P570/psv:P570 ?dv. ?dv wikibase:timeValue ?d; wikibase:timePrecision ?dp} }`;
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:ctl.signal,headers:{Accept:'application/sparql-results+json'}});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    const yr=v=>{const m=/^([+-]?)0*(\d+)-/.exec(v||'');return m?(m[1]==='-'?-m[2]:+m[2]):null};
+    const acc={};
+    for(const row of j.results.bindings){
+      const t=row.t.value,a=acc[t]||(acc[t]={b:new Set(),d:new Set(),bp:{},dp:{}});
+      const b=yr(row.b&&row.b.value),d=yr(row.d&&row.d.value);
+      if(b!==null){a.b.add(b);a.bp[b]=Math.max(a.bp[b]||0,+(row.bp&&row.bp.value||9))}
+      if(d!==null){a.d.add(d);a.dp[d]=Math.max(a.dp[d]||0,+(row.dp&&row.dp.value||9))}
+    }
+    const pick=(set,prec)=>{const ys=[...set];const good=ys.filter(y=>prec[y]>=9);const use=good.length?good:ys;
+      return use.length?{y:Math.min(...use),approx:use.length>1||!good.length}:null};
+    const out={};
+    for(const t in acc){const b=pick(acc[t].b,acc[t].bp),d=pick(acc[t].d,acc[t].dp);out[t]={b,d}}
+    return out;
+  }finally{clearTimeout(tm)}
+}
+async function searchPeople(q){
+  const u=`https://ja.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=8&prop=extracts&exintro=1&explaintext=1&exlimit=8&exchars=400&format=json&formatversion=2&origin=*`;
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status);
+  const j=await r.json();
+  const pages=(j.query&&j.query.pages||[]).sort((a,b)=>a.index-b.index);
+  let wd=null;
+  try{wd=await wikidataLives(pages.map(p=>p.title))}catch(e){wd=null} // fall back to reading the intro text
+  const out=[];
+  for(const p of pages){
+    const ex=p.extract||'';
+    let c;
+    if(wd){
+      const w=wd[p.title];if(!w||!w.b)continue; // not a person, or no birth year
+      c={b:w.b.y,ba:w.b.approx,d:w.d?w.d.y:null,da:!!(w.d&&w.d.approx)};
+    }else{
+      const y=lifeYears(ex);if(!y)continue;
+      c=y.bc?{b:null,d:null}:{b:y.b,d:y.d};
+    }
+    const desc=(ex.split(/[）)]\s*は、?/)[1]||ex).split('。')[0].slice(0,80);
+    out.push({title:p.title,name:p.title.replace(/\s*\(.*\)$/,''),...c,desc,ok:c.b>=YMIN&&c.b<=THIS});
+  }
+  return out;
+}
+const yearTxt=(y,a)=>y===null||y===undefined?'':(y<1?`紀元前${1-y}`:String(y))+(a?'頃':'');
+let cands=[],sreq=0;
+async function runSearch(){
+  const q=$('pname').value.trim();
+  if(!q){$('perr').textContent='名前を入れてから検索してください';return}
+  const id=++sreq;$('perr').textContent='';
+  $('pcand').innerHTML='<p>ウィキペディアで検索中…</p>';
+  try{
+    cands=await searchPeople(q);if(id!==sreq)return;
+    $('pcand').innerHTML=cands.length?cands.map((c,i)=>`<button type="button" data-c="${i}"${c.ok?'':' disabled'}><b>${esc(c.title)}</b><small>${esc(yearTxt(c.b,c.ba))}–${esc(yearTxt(c.d,c.da))}</small><i>${c.ok?'':'紀元前の人物は登録できません · '}${(c.ba||c.da)?'生没年に諸説あり · ':''}${esc(c.desc)}</i></button>`).join('')
+      :'<p>生没年がわかる人物が見つかりませんでした。生年・没年を手で入れてください。</p>';
+  }catch(e){if(id!==sreq)return;$('pcand').innerHTML='<p>検索できませんでした。ネットにつながっているか確認してください。</p>'}
+}
+$('psearch').onclick=runSearch;
+$('pcand').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-c]');if(!b)return;
+  const c=cands[+b.dataset.c];if(!c||!c.ok)return;
+  $('pname').value=c.name;$('pb').value=c.b;$('pd').value=c.d||'';$('pname').dataset.wt=c.title;
+  $('pcand').innerHTML=`<p>「${esc(c.title)}」から入れました。違っていたら直してから${esc($('psave').textContent)}を押してください。</p>`;
+  $('psave').focus();
+});
+$('pform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('pname').value.trim(),b=parseInt($('pb').value,10),dv=$('pd').value.trim(),d=dv?parseInt(dv,10):null;
+  const err=m=>{$('perr').textContent=m};
+  if(!name)return err('名前を入れてください');
+  if(!$('pb').value.trim()){runSearch();return} // Enter with only a name: search first
+  if(!(b>=YMIN&&b<=THIS))return err(`生年は1〜${THIS}で入れてください`);
+  if(dv&&!(d>=b&&d<=THIS))return err(`没年は生年〜${THIS}で入れてください（存命なら空欄）`);
+  let p;
+  const wt=$('pname').dataset.wt||null;
+  if(editing&&(p=people.find(x=>x.id===editing))){p.name=name;p.b=b;p.d=d;if(wt)p.wt=wt}
+  else{p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,b,d,wt,works:[]};people.push(p)}
+  people.sort((x,y)=>x.b-y.b);
+  choose(p,true);openPanel(false);
+});
+function setYear(y,how){
+  y=Math.max(YMIN,Math.min(YMAX,Math.round(y)));
+  if(y!==year){year=y;drawYear();markBars();scheduleLoad()}
+  if(how)centerOn(y,how);
+}
+
+// ---------- year graph strip
+const strip=$('strip'),bars=$('bars');
+let pad=0,barEls=[],lastOn=null;
+function buildBars(){
+  pad=strip.clientWidth/2;
+  BW=ZOOMS[zi];bw=Math.max(4,Math.min(30,Math.round(BW*.55)));bars.style.setProperty('--bw',bw+'px');
+  bars.style.width=(pad*2+(YMAX-YMIN+1)*BW)+'px';
+  const lstep=BW>=96?1:BW>=48?5:BW>=12?10:100, tstep=BW>=24?1:10;
+  const L=Math.log(1+MAX);
+  let h='';
+  for(let y=YMIN;y<=YMAX;y++){
+    const n=COUNTS[y-1],x=pad+(y-YMIN)*BW;
+    const pct=n?Math.max(3,Math.log(1+n)/L*100):0;
+    h+=n?`<i data-y="${y}" title="${y}年 · ${n}件" style="left:${x}px;height:calc((100% - 34px - var(--lt,0px)) * ${(pct/100).toFixed(3)})"></i>`
+        :`<i class="z" data-y="${y}" title="${y}年 · 0件" style="left:${x}px"></i>`;
+    const c=x+bw/2;
+    if(y%lstep===0||y===1)h+=`<s class="${y%1000===0?'k':''}" style="left:${c}px">${y}</s>`;
+    else if(y%tstep===0)h+=`<u style="left:${c}px"></u>`;
+  }
+  const lanes=shownPeople(),LH=26,LT=2,lt=lanes.length?LT+lanes.length*LH+4:0,stick=Math.round(pad*.24);
+  bars.style.setProperty('--lt',lt+'px');
+  if(cur){
+    const end=cur.d||THIS,x0=pad+(cur.b-YMIN)*BW,x1=pad+(end-YMIN)*BW+bw;
+    h=`<div class="life" style="top:${lt}px;left:${x0}px;width:${x1-x0}px"></div>`+h+`<div class="born" style="left:${x0+bw/2-1}px"></div>`
+      +(cur.d?`<div class="born died" style="left:${x1-bw/2-1}px"></div>`:'');
+  }
+  const lines=BW>=96?4:BW>=48?2:0;
+  lanes.forEach((p,i)=>{
+    const me=cur&&p.id===cur.id,top=LT+i*LH;
+    const x0=pad+(p.b-YMIN)*BW+bw/2,x1=pad+((p.d||THIS)-YMIN)*BW+bw/2;
+    h+=`<div class="lane${me?' cur':''}" style="top:${top}px;left:${x0}px;width:${Math.max(2,x1-x0)}px"><span style="left:${stick}px">${esc(p.name)} ${esc(span(p))}</span></div>`;
+    const wy={};for(const w of p.works||[])(wy[w.y]=wy[w.y]||[]).push(`『${w.t}』`);
+    for(const y in wy)if(y>=YMIN&&y<=YMAX){
+      const c=pad+(y-YMIN)*BW+bw/2,n=wy[y].length,sz=me?9:7;
+      h+=`<b class="wk${me?'':' o'}" data-y="${y}" title="${esc(p.name)} ${y}年 ${esc(wy[y].join(' '))}" style="top:${top+19-sz/2}px;left:${c-sz/2}px">${n>1&&(!lines||!me)?`<em>${n}</em>`:''}</b>`;
+      if(me&&lines){const show=wy[y].slice(0,n>lines?lines-1:lines);
+        h+=`<div class="wkt" style="top:${lt+4}px;left:${c-BW/2+2}px;width:${BW-4}px">${show.map(t=>`<span>${esc(t)}</span>`).join('')}${n>show.length?`<span>ほか${n-show.length}作</span>`:''}</div>`}
+    }
+  });
+  bars.innerHTML=h;
+  barEls=[...bars.querySelectorAll('i')];
+  lastOn=null;markBars();
+}
+function markBars(){
+  if(!barEls.length)return;
+  if(lastOn)for(const el of lastOn)el.classList.remove('on','near');
+  const on=barEls[year-YMIN];on.classList.add('on');
+  const near=[];for(let k=-3;k<=3;k++){const el=barEls[year-YMIN+k];if(k&&el){el.classList.add('near');near.push(el)}}
+  lastOn=[on,...near];
+}
+const posOf=y=>(y-YMIN)*BW+bw/2-1; // scrollLeft that puts year y under the centre cursor
+let programmatic=false,ready=false;
+function centerOn(y,how){
+  programmatic=true;
+  strip.scrollTo({left:posOf(y),behavior:how==='smooth'&&!still?'smooth':'auto'});
+  clearTimeout(centerOn.t);centerOn.t=setTimeout(()=>programmatic=false,how==='smooth'?1500:50);
+}
+strip.addEventListener('scrollend',()=>{if(programmatic){clearTimeout(centerOn.t);centerOn.t=setTimeout(()=>programmatic=false,30)}});
+let rafS=0;
+strip.addEventListener('scroll',()=>{
+  if(rafS)return;
+  rafS=requestAnimationFrame(()=>{rafS=0;if(programmatic||!ready)return;setYear(YMIN+(strip.scrollLeft+1-bw/2)/BW)});
+});
+// zoom: change the width of one year, keeping the selected year under the cursor
+let zacc=0;
+function setZoom(i){
+  i=Math.max(0,Math.min(ZOOMS.length-1,i));
+  if(i!==zi){zi=i;try{localStorage.setItem('anohi-zoom',zi)}catch(e){}buildBars();centerOn(year,'auto')}
+  $('zlv').textContent='×'+ZOOMS[zi]/ZOOMS[0];$('zout').disabled=zi===0;$('zin').disabled=zi===ZOOMS.length-1;
+}
+$('zin').onclick=()=>setZoom(zi+1);$('zout').onclick=()=>setZoom(zi-1);
+setZoom(zi);
+// mouse wheel: vertical wheel scrolls the strip sideways
+strip.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey){e.preventDefault();zacc+=e.deltaY;if(Math.abs(zacc)>=30){setZoom(zi+(zacc<0?1:-1));zacc=0}return}
+  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();programmatic=false;strip.scrollLeft+=e.deltaY}
+},{passive:false});
+// mouse drag to scroll (touch scrolls natively)
+let drag=null;
+strip.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,l:strip.scrollLeft,moved:false};strip.setPointerCapture(e.pointerId);strip.classList.add('drag')});
+strip.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;programmatic=false;strip.scrollLeft=drag.l-dx});
+const endDrag=e=>{if(!drag)return;const d=drag;drag=null;strip.classList.remove('drag');
+  if(!d.moved){const el=document.elementFromPoint(e.clientX,e.clientY);const y=el&&el.dataset&&el.dataset.y;if(y)setYear(+y,'smooth')}};
+strip.addEventListener('pointerup',endDrag);strip.addEventListener('pointercancel',()=>{drag=null;strip.classList.remove('drag')});
+strip.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setYear(year+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?10:1),'smooth')}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target===strip||e.target.closest('input,textarea'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')setYear(year+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?10:1),'smooth');
+  else if(e.key==='+'||e.key===';'||e.key==='=')setZoom(zi+1);
+  else if(e.key==='-')setZoom(zi-1);
+  else if(e.key==='t')setYear(THIS,'smooth');
+  else if(e.key==='b'&&cur)setYear(cur.b,'smooth');
+  else if(e.key==='d'&&cur&&cur.d)setYear(cur.d,'smooth');
+});
+// wheel / vertical drag on the big number nudges by one year
+{
+  const el=$('ny');let acc=0,py=null;
+  el.addEventListener('wheel',e=>{e.preventDefault();acc+=e.deltaY;while(Math.abs(acc)>=40){const k=acc>0?-1:1;acc+=k*40;setYear(year+k,'auto')}},{passive:false});
+  el.addEventListener('pointerdown',e=>{py=e.clientY;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(py===null)return;const dy=py-e.clientY;if(Math.abs(dy)>=12){const k=Math.trunc(dy/12);py-=k*12;setYear(year+k,'auto')}});
+  el.addEventListener('pointerup',()=>py=null);el.addEventListener('pointercancel',()=>py=null);
+}
+const roS=new ResizeObserver(()=>{if(Math.abs(strip.clientWidth/2-pad)>1){buildBars();centerOn(year,'auto')}});
+roS.observe(strip);
+
+// ---------- Wikipedia: the year's できごと
+const wikiURL=p=>'https://ja.wikipedia.org/wiki/'+encodeURIComponent(p);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function fetchYear(y){
+  if(cache.has(y))return cache.get(y);
+  const name=`${y}年`;
+  const u=`https://ja.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(name)}&prop=text&format=json&formatversion=2&origin=*&redirects=1`;
+  const r=await fetch(u);if(!r.ok)throw new Error(r.status);
+  const j=await r.json();if(!j.parse)throw new Error('no page');
+  const doc=new DOMParser().parseFromString(j.parse.text,'text/html');
+  const items=events(doc);
+  cache.set(y,items);return items;
+}
+function segsOf(node){
+  const segs=[];
+  const walk=n=>{for(const ch of n.childNodes){
+    if(ch.nodeType===3)segs.push([ch.textContent]);
+    else if(ch.nodeName==='A'){const h=ch.getAttribute('href')||'';segs.push([ch.textContent,h.startsWith('/wiki/')?'https://ja.wikipedia.org'+h:null])}
+    else if(ch.nodeType===1&&ch.nodeName!=='UL')walk(ch);
+  }};
+  walk(node);return segs;
+}
+function cutPrefix(segs,len){while(len>0&&segs.length){const s=segs[0];if(s[0].length<=len){len-=s[0].length;segs.shift()}else{segs[0]=[s[0].slice(len),s[1]];len=0}}return segs}
+const DRE=/^\s*(\d{1,2})月(?:(\d{1,2})日)?(?:\s*[-–―－]\s*)?/;
+function events(doc){
+  const h=[...doc.querySelectorAll('h2')].find(x=>x.id==='できごと'||x.textContent.trim()==='できごと');
+  if(!h)return[];
+  let n=(h.closest('.mw-heading')||h).nextElementSibling;const out=[];
+  while(n){
+    if(n.matches('h2')||n.querySelector?.('h2'))break;
+    const sub=n.matches('h3,h4')?n:n.querySelector?.(':scope>h3,:scope>h4');
+    if(sub)out.push({sec:sub.textContent.trim()});
+    else if(n.matches('ul'))for(const li of n.querySelectorAll(':scope>li'))addItem(li,out,null,null);
+    n=n.nextElementSibling;
+  }
+  return out;
+}
+function addItem(li,out,pm,pd){
+  const c=li.cloneNode(true);
+  c.querySelectorAll('sup,style,.mw-editsection,figure').forEach(x=>x.remove());
+  let segs=segsOf(c);
+  const text=segs.map(s=>s[0]).join('');
+  const m=text.match(DRE);
+  let mo=pm,da=pd;
+  if(m){mo=+m[1];da=m[2]?+m[2]:null;segs=cutPrefix(segs,m[0].length)}
+  if(segs.map(s=>s[0]).join('').trim())out.push({m:mo,d:da,segs});
+  for(const k of c.querySelectorAll(':scope>ul>li'))addItem(k,out,mo,da);
+}
+function render(items){
+  const y=year;
+  const n=items.filter(x=>!x.sec).length;
+  $('meta').textContent=`${n}件`;
+  if(!n){$('list').innerHTML=`<p class="msg">この年のできごとは載っていません。<br><a href="${esc(wikiURL(y+'年'))}" target="_blank" rel="noopener">ウィキペディアで「${y}年」を開く</a></p>`;return}
+  $('list').innerHTML=items.map(it=>{
+    if(it.sec)return `<div class="sec">${esc(it.sec)}</div>`;
+    const dt=it.m?(it.d?`${it.m}/${it.d}`:`${it.m}月`):'';
+    const body=it.segs.map(([t,h])=>h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)).join('').trim();
+    return `<div class="ev"><div class="dt">${esc(dt)}</div><p>${body}</p></div>`;
+  }).join('');
+}
+function scheduleLoad(){
+  const name=`${year}年`;
+  $('title').textContent=`${name}の出来事`;$('title').href=wikiURL(name);$('srclink').href=wikiURL(name);
+  $('meta').textContent='';
+  clearTimeout(loadTimer);
+  if(!cache.has(year))$('list').innerHTML='<p class="msg">ウィキペディアから読み込み中…</p>';
+  loadTimer=setTimeout(load,cache.has(year)?0:300);
+}
+async function load(){
+  const y=year,id=++reqId;
+  try{const items=await fetchYear(y);if(id!==reqId)return;render(items);$('list').scrollTop=0}
+  catch(e){if(id!==reqId)return;$('list').innerHTML=`<p class="msg">読み込めませんでした。ネットにつながっているか確認してください。<br><a href="${esc(wikiURL(y+'年'))}" target="_blank" rel="noopener">ウィキペディアで「${y}年」を開く</a></p>`}
+}
+
+// ---------- ambient background: drifting, swaying clocks
+const cv=$('bg'),cx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,DPR=1;
+const clocks=Array.from({length:9},(_,i)=>({
+  x:Math.random(),y:Math.random(),r:0.05+Math.random()*0.16,
+  ph:Math.random()*6.28,sw:0.12+Math.random()*0.22,sp:0.25+Math.random()*0.5,
+  dx:(Math.random()-.5)*0.006,dy:-(0.003+Math.random()*0.006),
+  rate:i===0?1:(Math.random()<.6?-1:1)*(20+Math.random()*400), // most clocks run backwards
+  a:0.10+Math.random()*0.14
+}));
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+function clock(c,t,now){
+  const S=Math.min(W,H),R=c.r*S*1.6;
+  const X=((c.x+c.dx*t)%1+1)%1*(W+2*R)-R, Y=((c.y+c.dy*t)%1+1)%1*(H+2*R)-R;
+  const sway=Math.sin(t*c.sp+c.ph)*c.sw;
+  cx.save();cx.translate(X,Y);cx.rotate(sway);cx.globalAlpha=c.a;
+  cx.strokeStyle=cx.fillStyle=TH().clock;if(TH().ca!==1)cx.globalAlpha=c.a*TH().ca;
+  cx.lineWidth=1;
+  cx.beginPath();cx.arc(0,0,R,0,7);cx.stroke();
+  cx.save();cx.rotate(t*0.15*(c.rate>0?1:-1));cx.lineWidth=Math.max(1.5,R*0.03);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;cx.beginPath();cx.arc(0,0,R*1.08,a,a+Math.PI/5);cx.stroke()}
+  cx.restore();
+  cx.globalAlpha=c.a*.5;cx.beginPath();cx.arc(0,0,R*0.9,0,7);cx.stroke();cx.globalAlpha=c.a;
+  for(let i=0;i<60;i++){const a=i*Math.PI/30,l=i%15===0?0.14:i%5===0?0.08:0.03;cx.lineWidth=i%5?1:Math.max(1,R*0.02);cx.beginPath();cx.moveTo(Math.sin(a)*R*0.86,-Math.cos(a)*R*0.86);cx.lineTo(Math.sin(a)*R*(0.86-l),-Math.cos(a)*R*(0.86-l));cx.stroke()}
+  const sec=c.rate===1?(now-new Date().getTimezoneOffset()*60000)/1000:now/1000*c.rate+c.ph*10000;
+  const s=sec%60/60,m=sec%3600/3600,h=sec%43200/43200;
+  const hand=(f,len,w)=>{const a=f*Math.PI*2;cx.lineWidth=w;cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.sin(a)*R*len,-Math.cos(a)*R*len);cx.stroke()};
+  cx.lineCap='butt';
+  hand(h,0.5,R*0.04);hand(m,0.72,R*0.025);
+  cx.globalAlpha=Math.min(1,c.a*2.2);hand(s,0.82,1);
+  cx.beginPath();cx.arc(0,0,R*0.035,0,7);cx.fill();
+  cx.restore();
+}
+const TH=()=>({bg0:'#fbfcfe',bg1:'#edf2f9',glow:'rgba(37,99,235,0.05)',grid:'rgba(37,99,235,0.06)',clock:'#2563eb',ca:.55});
+const t0=performance.now();
+function frame(ts){
+  const t=(ts-t0)/1000;
+  const g=cx.createLinearGradient(0,0,W,H);
+  const th=TH();g.addColorStop(0,th.bg0);g.addColorStop(1,th.bg1);
+  cx.globalAlpha=1;cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  for(let i=0;i<2;i++){
+    const gx=W*(0.5+0.42*Math.sin(t*0.05+i*2.6)),gy=H*(0.5+0.42*Math.cos(t*0.04+i*1.9)),gr=Math.max(W,H)*0.5;
+    const rg=cx.createRadialGradient(gx,gy,0,gx,gy,gr);
+    rg.addColorStop(0,th.glow);rg.addColorStop(1,'rgba(0,0,0,0)');
+    cx.fillStyle=rg;cx.fillRect(0,0,W,H);
+  }
+  const gs=64,off=(t*4)%gs;
+  cx.strokeStyle=th.grid;cx.lineWidth=1;cx.beginPath();
+  for(let x=-gs+off;x<W;x+=gs){cx.moveTo(x+.5,0);cx.lineTo(x+.5,H)}
+  for(let y=-gs+off;y<H;y+=gs){cx.moveTo(0,y+.5);cx.lineTo(W,y+.5)}
+  cx.stroke();
+  const now=Date.now();
+  for(const c of clocks)clock(c,t,now);
+  if(!still)requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if(still)addEventListener('resize',()=>requestAnimationFrame(frame));
+
+drawPeopleUI();drawYear();buildBars();centerOn(year,'auto');scheduleLoad();
+// ---------- arriving from the top page with ?q=作家名: find the person, register them, and put their works on the graph
+function toast(m,ms){$('toast').textContent=m;clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>$('toast').textContent='',ms)}
+const nm=s=>s.replace(/[\s・＝=]/g,'');
+async function autoWorks(p){
+  toast(`${p.name}の作品を読み込み中…`);
+  try{
+    const list=(await fetchWorks(p)).filter(w=>w.y!==null);
+    let pick=list.filter(w=>w.top||(w.src.has('一覧')&&w.src.has('Wikidata')));
+    if(pick.length<3)pick=list.filter(w=>w.tag!=='Wikidata').slice(0,30);
+    const have=new Set((p.works||[]).map(w=>w.t));
+    p.works=p.works||[];for(const w of pick)if(!have.has(w.t)){p.works.push({t:w.t,y:w.y});have.add(w.t)}
+    savePeople();
+    if(cur&&cur.id===p.id){drawWorks();buildBars();drawYear()}
+    toast(pick.length?`${p.name}の作品を${pick.length}件のせました。ほかの作品は右上の人物ボタンから追加できます。`:`${p.name}の作品は見つかりませんでした。右上の人物ボタンから手で追加できます。`,7000);
+  }catch(e){toast('作品を読み込めませんでした。ネットにつながっているか確認してください。',7000)}
+}
+async function openByName(q){
+  let p=people.find(x=>nm(x.name)===nm(q)||(x.wt&&nm(x.wt)===nm(q)));
+  if(p){choose(p,true);if(!(p.works||[]).length)autoWorks(p);else toast(`${p.name}（${span(p)}）を表示しています。`,4000);return}
+  toast(`「${q}」をさがしています…`);
+  let cs;
+  try{cs=await searchPeople(q)}catch(e){toast('検索できませんでした。ネットにつながっているか確認してください。',7000);return}
+  const c=cs.find(c=>c.ok);
+  if(!c){toast('');openPanel(true);$('pname').value=q;runSearch();return}
+  p=people.find(x=>x.wt===c.title||nm(x.name)===nm(c.name));
+  if(!p){p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:c.name,b:c.b,d:c.d,wt:c.title,works:[]};people.push(p);people.sort((x,y)=>x.b-y.b)}
+  choose(p,true);
+  if((p.works||[]).length)toast(`${p.name}（${span(p)}）を表示しています。`,4000);
+  else await autoWorks(p);
+}
+{
+  const q=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
+  if(q){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>openByName(q),400)}
+}
+// the browser may restore an old scroll position after load: ignore it and re-centre on this year
+setTimeout(()=>{centerOn(year,'auto');setTimeout(()=>ready=true,80)},250);
+}
+</script>
+</body>
+</html>
