@@ -15,6 +15,7 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:hidden}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
 main{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:980px;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(18px,5vw,48px)}
+.mark{display:inline-block;height:1em;width:auto;vertical-align:-.12em;margin-left:.12em}
 .kick{font:13px var(--mono);color:var(--acc);letter-spacing:.1em;margin:0 0 18px}
 h1{font-weight:900;font-size:clamp(46px,10.5vw,132px);line-height:1.08;letter-spacing:-.02em;margin:0;color:#172033}
 h1 .q{color:var(--acc)}
@@ -40,7 +41,7 @@ nav a:hover{color:var(--acc)}
 <canvas id="bg" aria-hidden="true"></canvas>
 <main>
   <p class="kick">A TIMELINE OF BOOKS AND THEIR TIMES</p>
-  <h1>その本、<br>いつ書いた<span class="q">？</span></h1>
+  <h1>その本、<img class="mark" src="mark.png" width="240" height="230" alt=""><br>いつ書いた<span class="q">？</span></h1>
   <p class="sub">作家の名前を入れると、その人が生まれてから亡くなるまでの一生と作品が、書かれた年の世界の出来事と重なった年表で開きます。</p>
   <form id="f" action="nenpyo.html" method="get">
     <input id="q" name="q" type="text" autocomplete="off" placeholder="作家の名前（例：夏目漱石）" aria-label="作家の名前" required maxlength="80">
