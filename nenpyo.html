@@ -170,15 +170,18 @@ button:focus-visible{outline:1px solid var(--acc);outline-offset:2px}
 .msg a{color:var(--acc)}
 .src{font-size:13px;color:var(--sub);padding:8px 22px 12px;border-top:1px solid var(--line)}
 .src a{color:var(--sub)}
+.hint .sp{display:none}
+@media (hover:none) and (pointer:coarse){.hint .pc{display:none}.hint .sp{display:inline}}
 @media(max-width:820px){
   body{overflow:auto}
   .app{grid-template-columns:minmax(0,1fr);height:auto;min-height:100%}
   .left{height:auto}
   .num{font-size:clamp(56px,36cqw,220px)}
-  .graph{height:240px}
+  .graph{height:auto}
+  .wrapg{flex:none;height:210px}
   .right{height:80vh}
 }
-/* ---------- white background with a green accent (overrides the base values above) */
+/* ---------- white background with a blue accent (overrides the base values above) */
 :root{color-scheme:light;--ink:#1e2633;--sub:#748096;--acc:#2563eb;--hi:#1e40af;--glow:transparent;--panel:rgba(255,255,255,.86);
 --rgb:37,99,235;--bgrgb:255,255,255;--bg:#f5f7fa;--bg2:#fff;--onacc:#fff;--warn:#c2410c;--wktsh:0 0 3px #fff,0 0 3px #fff;--popsh:0 18px 50px rgba(20,30,60,.16);
 --disp:"Inter","Helvetica Neue",Arial,sans-serif;--dot:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;--line:rgba(37,99,235,.16);--line2:rgba(37,99,235,.34)}
@@ -243,7 +246,7 @@ button:hover{background:var(--acc);border-color:var(--acc);color:#fff}
         <div class="fade l"></div><div class="fade r"></div>
         <div class="cursor"></div>
       </div>
-      <div class="hint">横にスクロール・ドラッグで年を移動。棒をクリックでその年へ。棒の高さは出来事の数（対数）。＋−ボタン・＋−キー・Ctrl+ホイール・ピンチでズーム。<span id="bhint"></span></div>
+      <div class="hint"><span class="pc">横にスクロール・ドラッグで年を移動。棒をクリックでその年へ。棒の高さは出来事の数（対数）。＋−ボタン・＋−キー・Ctrl+ホイール・ピンチでズーム。<span id="bhint"></span></span><span class="sp">横にスワイプで年を移動。棒をタップでその年へ。＋−でズーム。</span></div>
     </div>
   </section>
   <section class="right hud">
